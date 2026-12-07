@@ -244,8 +244,8 @@ function vArt(n) {
     <textarea id="nt" placeholder="Escribe una nota para este artículo…">${esc(notes[a.n] || '')}</textarea>
   </article>
   <div class="pager">
-    <a href="#/art/${prev ? encodeURIComponent(prev.n) : ''}" class="${prev ? '' : 'off'}" data-r>‹ ${prev ? esc(label(prev)) : ''}</a>
-    <a href="#/art/${next ? encodeURIComponent(next.n) : ''}" class="${next ? '' : 'off'}" data-r>${next ? esc(label(next)) : ''} ›</a>
+    <a href="#/art/${prev ? encodeURIComponent(prev.n) : ''}" class="prev ${prev ? '' : 'off'}" aria-label="Artículo anterior"><b>‹</b><span>${prev ? '<small>Artículo</small> ' + esc(prev.n) : ''}</span></a>
+    <a href="#/art/${next ? encodeURIComponent(next.n) : ''}" class="next ${next ? '' : 'off'}" aria-label="Artículo siguiente"><span>${next ? '<small>Artículo</small> ' + esc(next.n) : ''}</span><b>›</b></a>
   </div>`;
   $('#fav').onclick = e => {
     if (favs[a.n]) delete favs[a.n]; else favs[a.n] = Date.now();
@@ -404,6 +404,7 @@ function route() {
   const [a, b, c] = p;
   closeSheet();
   document.documentElement.classList.remove('pick');
+  document.documentElement.classList.toggle('art-view', a === 'art' && ARTS.length > 0);
   if (a === 'codigo') { openCode(b); return; }
   if (a === 'codigos' || !ARTS.length) { vCodigos(); window.scrollTo(0, 0); return; }
   if (!a) { vIndice(); bindIndice(); }
@@ -427,4 +428,7 @@ $('#aa').onclick = () => { fontSize = fontSize >= 28 ? 16 : fontSize + 2; store.
   try { await load(id); buildSide(); route(); }
   catch { view.innerHTML = '<div class="empty">No se pudo cargar el texto. Abre la app una vez con internet.</div>'; }
 })();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  if (['localhost', '127.0.0.1'].includes(location.hostname)) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister()));  // desarrollo: sin caché
+  else navigator.serviceWorker.register('sw.js').catch(() => {});
+}
