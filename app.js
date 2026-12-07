@@ -8,12 +8,12 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const CODES = [
-  { id: 'civil', name: 'Código Civil', short: 'Civil', pre: '', sub: 'DFL N° 1 de 2000', self: /^código civil/i },
+  { id: 'civil', name: 'Código Civil', short: 'CC', pre: '', sub: 'DFL N° 1 de 2000', self: /^código civil/i },
   { id: 'cpc', name: 'Código de Procedimiento Civil', short: 'CPC', pre: 'cpc_', sub: 'Ley N° 1.552 de 1902', self: /^código de procedimiento civil/i },
   { id: 'cot', name: 'Código Orgánico de Tribunales', short: 'COT', pre: 'cot_', sub: 'Ley N° 7.421 de 1943', self: /^código orgánico de tribunales/i },
-  { id: 'penal', name: 'Código Penal', short: 'Penal', pre: 'penal_', sub: 'Ley de 12 de noviembre de 1874', self: /^código penal/i },
+  { id: 'penal', name: 'Código Penal', short: 'CP', pre: 'penal_', sub: 'Ley de 12 de noviembre de 1874', self: /^código penal/i },
   { id: 'cpp', name: 'Código Procesal Penal', short: 'CPP', pre: 'cpp_', sub: 'Ley N° 19.696 de 2000', self: /^código procesal penal/i },
-  { id: 'trabajo', name: 'Código del Trabajo', short: 'Trabajo', pre: 'trabajo_', sub: 'DFL N° 1 de 2002', self: /^código del trabajo/i }
+  { id: 'trabajo', name: 'Código del Trabajo', short: 'CT', pre: 'trabajo_', sub: 'DFL N° 1 de 2002', self: /^código del trabajo/i }
 ];
 let CODE = null;                        // código abierto
 let favs = {}, notes = {}, recent = [];  // por código
@@ -69,7 +69,7 @@ async function load(id) {
   favs = store.get(ck('favs'), {}); notes = store.get(ck('notes'), {}); recent = store.get(ck('recent'), []);
   store.set('code', cfg.id);
   document.documentElement.dataset.code = cfg.id;
-  document.title = cfg.name;
+  document.title = 'Códigos';
   let lib = null, tit = null;
   ARTS.forEach((a, i) => {
     a.i = i; a.nt = norm(a.t);
@@ -108,7 +108,7 @@ const plural = (n, s, p) => n + ' ' + (n === 1 ? s : p);
 
 const flat = () => LIBROS.length === 1;
 function vIndice() {
-  frame(CODE.name, 'indice', '#/codigos');
+  frame(CODE.short, 'indice', '#/codigos');
   const rec = recent.map(n => BYNUM.get(n)).filter(Boolean);
   view.innerHTML = `<button class="btn primary" id="jmp" style="width:100%;margin-bottom:4px">Ir a un artículo…</button>` +
     (rec.length ? `<h2 class="sec">Seguir leyendo</h2><div class="list">${rec.slice(0, 5).map(a => artRow(a)).join('')}</div>` : '') +
@@ -361,8 +361,8 @@ function vCodigos() {
   frame('Códigos', 'codigos', CODE ? '#/' : null);
   document.documentElement.classList.add('pick');
   view.innerHTML = `<h2 class="sec">Elige un código</h2><div class="list">` + CODES.map(c =>
-    `<a class="row code" data-code="${c.id}" href="#/codigo/${c.id}"><span class="badge">${esc(c.short)}</span>
-     <span class="main"><div class="t">${esc(c.name)}</div><div class="s">${esc(c.sub)}</div></span>
+    `<a class="row code" data-code="${c.id}" href="#/codigo/${c.id}" aria-label="${esc(c.name)}" title="${esc(c.name)}"><span class="badge">${esc(c.short)}</span>
+     <span class="main"><div class="s" style="margin:0">${esc(c.sub)}</div></span>
      ${CODE && CODE.id === c.id ? '<span class="pill">abierto</span>' : '<span class="chev">›</span>'}</a>`).join('') + `</div>
     <div class="foot">Textos oficiales de LeyChile (Biblioteca del Congreso Nacional).<br>Cada código guarda sus propios favoritos y notas.<br>Uso personal. Verifica siempre la versión vigente en bcn.cl.</div>`;
 }
