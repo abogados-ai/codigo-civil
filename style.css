@@ -210,3 +210,12 @@ article.art.from-l{animation:inL .22s ease-out}
   .art-view .pager a.prev{left:max(calc(var(--sw) + 12px), calc((100vw + var(--sw))/2 - 490px - 92px))}
   .art-view .pager a.next{right:max(12px, calc((100vw - var(--sw))/2 - 490px - 92px))}
 }
+
+:root[data-code="l20720"]{--accent:#6b3f1d}
+@media (prefers-color-scheme:dark){:root[data-code="l20720"]:not([data-theme="light"]){--accent:#d9a97e}}
+:root[data-code="l20720"][data-theme="dark"]{--accent:#d9a97e}
+.row.code[data-code="l20720"] .badge{background:#6b3f1d}
+:root[data-code="l18120"]{--accent:#4a5568}
+@media (prefers-color-scheme:dark){:root[data-code="l18120"]:not([data-theme="light"]){--accent:#b4c0d3}}
+:root[data-code="l18120"][data-theme="dark"]{--accent:#b4c0d3}
+.row.code[data-code="l18120"] .badge{background:#4a5568}

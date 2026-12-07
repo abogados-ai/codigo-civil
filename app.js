@@ -13,7 +13,9 @@ const CODES = [
   { id: 'cot', name: 'Código Orgánico de Tribunales', short: 'COT', pre: 'cot_', sub: 'Ley N° 7.421 de 1943', self: /^código orgánico de tribunales/i },
   { id: 'penal', name: 'Código Penal', short: 'CP', pre: 'penal_', sub: 'Ley de 12 de noviembre de 1874', self: /^código penal/i },
   { id: 'cpp', name: 'Código Procesal Penal', short: 'CPP', pre: 'cpp_', sub: 'Ley N° 19.696 de 2000', self: /^código procesal penal/i },
-  { id: 'trabajo', name: 'Código del Trabajo', short: 'CT', pre: 'trabajo_', sub: 'DFL N° 1 de 2002', self: /^código del trabajo/i }
+  { id: 'trabajo', name: 'Código del Trabajo', short: 'CT', pre: 'trabajo_', sub: 'DFL N° 1 de 2002', self: /^código del trabajo/i },
+  { id: 'l20720', name: 'Ley N° 20.720', short: '20.720', pre: 'l20720_', sub: 'Insolvencia y reemprendimiento', law: true, self: /^(?!)/ },
+  { id: 'l18120', name: 'Ley N° 18.120', short: '18.120', pre: 'l18120_', sub: 'Comparecencia en juicio', law: true, self: /^(?!)/ }
 ];
 let CODE = null;                        // código abierto
 let favs = {}, notes = {}, recent = [];  // por código
@@ -58,7 +60,7 @@ const titleCase = s => {
   s = s.charAt(0) + s.slice(1).toLowerCase();
   const fix = { curaduria: 'curaduría', curadurias: 'curadurías', juridicas: 'jurídicas', conyuges: 'cónyuges', deposito: 'depósito', creditos: 'créditos', perdida: 'pérdida', clausula: 'cláusula', menores: 'menores', habitacion: 'habitación' };
   s = s.replace(/[a-zñ]+/g, w => fix[w] || w.replace(/([cgs])ion\b/, '$1ión'));
-  return s.replace(/^(título|titulo)\s+([ivxl]+)\b/i, (m, w, r) => 'Título ' + r.toUpperCase());
+  return s.replace(/^(título|titulo|capítulo)\s+([ivxl]+)\b/i, (m, w, r) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() + ' ' + r.toUpperCase());
 };
 
 async function load(id) {
@@ -112,16 +114,18 @@ function vIndice() {
   const rec = recent.map(n => BYNUM.get(n)).filter(Boolean);
   view.innerHTML = `<button class="btn primary" id="jmp" style="width:100%;margin-bottom:4px">Ir a un artículo…</button>` +
     (rec.length ? `<h2 class="sec">Seguir leyendo</h2><div class="list">${rec.slice(0, 5).map(a => artRow(a)).join('')}</div>` : '') +
-    (flat()
+    (flat() && LIBROS[0].titulos.length === 1
+      ? `<h2 class="sec">Artículos</h2><div class="list">` + LIBROS[0].titulos[0].arts.map(a => artRow(a)).join('')
+      : flat()
       ? `<h2 class="sec">Títulos</h2><div class="list">` + LIBROS[0].titulos.map((t, j) =>
         `<a class="row" href="#/titulo/0/${j}"><span class="main"><div class="t">${esc(titleCase(t.name))}</div>
          <div class="s">${plural(t.arts.length,'artículo','artículos')} · ${esc(range(t.arts))}</div></span><span class="chev">›</span></a>`).join('')
-      : `<h2 class="sec">Libros</h2><div class="list">` + LIBROS.map((l, i) => {
+      : `<h2 class="sec">${CODE.law ? 'Capítulos' : 'Libros'}</h2><div class="list">` + LIBROS.map((l, i) => {
         const all = l.titulos.flatMap(t => t.arts);
         return `<a class="row" href="#/libro/${i}"><span class="main"><div class="t">${esc(titleCase(l.name))}</div>
           <div class="s">${plural(l.titulos.length,'título','títulos')} · ${esc(range(all))}</div></span><span class="chev">›</span></a>`;
       }).join('')) + `</div>
-  <div class="foot">Texto oficial del ${esc(CODE.name)} de Chile (${esc(CODE.sub)}).<br>Fuente: Biblioteca del Congreso Nacional, LeyChile.<br>Uso personal. Verifica siempre la versión vigente en bcn.cl.</div>`;
+  <div class="foot">Texto oficial ${CODE.law ? 'de la' : 'del'} ${esc(CODE.name)} de Chile (${esc(CODE.sub)}).<br>Fuente: Biblioteca del Congreso Nacional, LeyChile.<br>Uso personal. Verifica siempre la versión vigente en bcn.cl.</div>`;
 }
 
 function bindIndice() { const j = $('#jmp'); if (j) j.onclick = openJump; }
@@ -255,7 +259,7 @@ function vArt(n) {
     if (favs[a.n]) delete favs[a.n]; else favs[a.n] = Date.now();
     saveFavs(); const b = e.currentTarget; b.classList.toggle('on', !!favs[a.n]); b.innerHTML = favs[a.n] ? ICON.starOn : ICON.star; toast(favs[a.n] ? 'Guardado en favoritos' : 'Quitado de favoritos');
   };
-  const full = `${label(a)} del ${CODE.name}\n\n${a.t}`;
+  const full = `${label(a)} ${CODE.law ? 'de la' : 'del'} ${CODE.name}\n\n${a.t}`;
   $('#cp').onclick = async () => { try { await navigator.clipboard.writeText(full); toast('Copiado'); } catch { toast('No se pudo copiar'); } };
   $('#sh').onclick = async () => { try { if (navigator.share) await navigator.share({ text: full }); else { await navigator.clipboard.writeText(full); toast('Copiado'); } } catch {} };
   $('#nt').oninput = e => { const v = e.target.value.trim(); if (v) notes[a.n] = v; else delete notes[a.n]; saveNotes(); $('#nb').classList.toggle('on', !!v); };
@@ -360,7 +364,7 @@ function vGuardados() {
 function vCodigos() {
   frame('Códigos', 'codigos', CODE ? '#/' : null);
   document.documentElement.classList.add('pick');
-  view.innerHTML = `<h2 class="sec">Elige un código</h2><div class="list">` + CODES.map(c =>
+  view.innerHTML = `<h2 class="sec">Elige un código o ley</h2><div class="list">` + CODES.map(c =>
     `<a class="row code" data-code="${c.id}" href="#/codigo/${c.id}" aria-label="${esc(c.name)}" title="${esc(c.name)}"><span class="badge">${esc(c.short)}</span>
      <span class="main"><div class="s" style="margin:0">${esc(c.sub)}</div></span>
      ${CODE && CODE.id === c.id ? '<span class="pill">abierto</span>' : '<span class="chev">›</span>'}</a>`).join('') + `</div>
