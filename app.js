@@ -366,7 +366,7 @@ function vCodigos() {
   document.documentElement.classList.add('pick');
   view.innerHTML = `<h2 class="sec">Elige un código o ley</h2><div class="list">` + CODES.map(c =>
     `<a class="row code" data-code="${c.id}" href="#/codigo/${c.id}" aria-label="${esc(c.name)}" title="${esc(c.name)}"><span class="badge">${esc(c.short)}</span>
-     <span class="main"><div class="s" style="margin:0">${esc(c.sub)}</div></span>
+     <span class="main"><div class="t">${esc(c.name)}</div><div class="s">${esc(c.sub)}</div></span>
      ${CODE && CODE.id === c.id ? '<span class="pill">abierto</span>' : '<span class="chev">›</span>'}</a>`).join('') + `</div>
     <div class="foot">Textos oficiales de LeyChile (Biblioteca del Congreso Nacional).<br>Cada código guarda sus propios favoritos y notas.<br>Uso personal. Verifica siempre la versión vigente en bcn.cl.</div>`;
 }

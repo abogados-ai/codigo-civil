@@ -143,7 +143,7 @@ article.art.from-l{animation:inL .22s ease-out}
 @media (prefers-color-scheme:dark){:root[data-code="trabajo"]:not([data-theme="light"]){--accent:#7fd1a0}}
 :root[data-code="trabajo"][data-theme="dark"]{--accent:#7fd1a0}
 .row.code[data-code="trabajo"] .badge{background:#1e6b45}
-.row.code .badge{min-width:52px;height:40px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px;padding:0 8px}
+.row.code .badge{width:64px;flex:0 0 64px;height:40px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px;padding:0 8px}
 .pick #side{display:none!important}
 @media (min-width:1000px){.pick main{margin-left:0}}
 #side .arts a.cur{color:var(--accent-ink)}
