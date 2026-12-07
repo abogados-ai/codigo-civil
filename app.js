@@ -49,6 +49,7 @@ const ICON = {
   star: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z"/></svg>',
   starOn: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z"/></svg>',
   copy: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></svg>',
+  note: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14 7l3 3"/></svg>',
   share: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M7.5 8L12 3.5 16.5 8"/><path d="M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12"/></svg>'
 };
 const label = a => a.n === 'final' ? 'Artículo final' : 'Artículo ' + a.n;
@@ -239,9 +240,12 @@ function vArt(n) {
       <button class="btn ic ${favs[a.n] ? 'on' : ''}" id="fav" aria-label="Guardar en favoritos" title="Guardar">${favs[a.n] ? ICON.starOn : ICON.star}</button>
       <button class="btn ic" id="cp" aria-label="Copiar texto" title="Copiar">${ICON.copy}</button>
       <button class="btn ic" id="sh" aria-label="Compartir" title="Compartir">${ICON.share}</button>
+      <button class="btn ic ${notes[a.n] ? 'on' : ''}" id="nb" aria-label="Mi nota" title="Mi nota" aria-expanded="${!!notes[a.n]}">${ICON.note}</button>
     </div>
-    <label class="k" for="nt">Mi nota</label>
-    <textarea id="nt" placeholder="Escribe una nota para este artículo…">${esc(notes[a.n] || '')}</textarea>
+    <div id="nbox" ${notes[a.n] ? '' : 'hidden'}>
+      <label class="k" for="nt">Mi nota</label>
+      <textarea id="nt" placeholder="Escribe una nota para este artículo…">${esc(notes[a.n] || '')}</textarea>
+    </div>
   </article>
   <div class="pager">
     <a href="#/art/${prev ? encodeURIComponent(prev.n) : ''}" class="prev ${prev ? '' : 'off'}" aria-label="Artículo anterior"><b>‹</b><span>${prev ? '<small>Artículo</small> ' + esc(prev.n) : ''}</span></a>
@@ -254,7 +258,12 @@ function vArt(n) {
   const full = `${label(a)} del ${CODE.name}\n\n${a.t}`;
   $('#cp').onclick = async () => { try { await navigator.clipboard.writeText(full); toast('Copiado'); } catch { toast('No se pudo copiar'); } };
   $('#sh').onclick = async () => { try { if (navigator.share) await navigator.share({ text: full }); else { await navigator.clipboard.writeText(full); toast('Copiado'); } } catch {} };
-  $('#nt').oninput = e => { const v = e.target.value.trim(); if (v) notes[a.n] = v; else delete notes[a.n]; saveNotes(); };
+  $('#nt').oninput = e => { const v = e.target.value.trim(); if (v) notes[a.n] = v; else delete notes[a.n]; saveNotes(); $('#nb').classList.toggle('on', !!v); };
+  $('#nb').onclick = () => {
+    const box = $('#nbox'); box.hidden = !box.hidden;
+    $('#nb').setAttribute('aria-expanded', !box.hidden);
+    if (!box.hidden) $('#nt').focus();
+  };
   window.scrollTo(0, 0);
 }
 
